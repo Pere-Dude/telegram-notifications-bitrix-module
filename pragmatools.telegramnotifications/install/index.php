@@ -2,10 +2,11 @@
 
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\ModuleManager;
+use Bitrix\Main\EventManager;
 
 Loc::loadMessages(__FILE__);
 
-Class pragmatools_telegramnotifications extends CModule
+class pragmatools_telegramnotifications extends CModule
 {
     public $MODULE_ID = "pragmatools.telegramnotifications";
     public $MODULE_NAME;
@@ -54,5 +55,41 @@ Class pragmatools_telegramnotifications extends CModule
             Loc::getMessage('PRAGMA_TOOLS_UNINSTALL_TITLE'),
             __DIR__ . "/unstep.php"
         );
+    }
+
+    //Список событий из файла конфига со списком событий
+    private function getEvents(): array
+    {
+        return require __DIR__ . '/../config-events.php';
+    }
+
+    //Регистрация обработчиков для всех событий из списка
+    function installEvents(): void
+    {
+        $eventManager = EventManager::getInstance();
+        foreach ($this->getEvents() as $code => $meta) {
+            $eventManager->registerEventHandler(
+                $meta['module'],
+                $code,
+                $this->MODULE_ID,
+                'Pragmatools\\TelegramNotifications\\EventHandler',
+                $meta['handler']
+            );
+        }
+    }
+
+    function uninstallEvents(): void
+    {
+        $eventManager = EventManager::getInstance();
+
+        foreach ($this->getEvents() as $code => $meta) {
+            $eventManager->unRegisterEventHandler(
+                $meta['module'],
+                $code,
+                $this->MODULE_ID,
+                'Pragmatools\\TelegramNotifications\\EventHandler',
+                $meta['handler']
+            );
+        }
     }
 }
