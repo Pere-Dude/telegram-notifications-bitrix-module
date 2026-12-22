@@ -7,6 +7,7 @@ Loader::registerAutoLoadClasses(
     [
         'Pragmatools\\TelegramNotifications\\Config' => 'lib/Config.php',
         'Pragmatools\\TelegramNotifications\\EventHandler' => 'lib/EventHandler.php',
-        'Pragmatools\\TelegramNotifications\\TelegramSender' => 'lib/TelegramSender.php'
+        'Pragmatools\\TelegramNotifications\\TelegramSender' => 'lib/TelegramSender.php',
+        'Pragmatools\\TelegramNotifications\\LogTable' => 'lib/LogTable.php',
     ]
 );

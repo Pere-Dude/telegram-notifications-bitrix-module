@@ -1,8 +1,10 @@
 <?php
+require_once __DIR__ . '/../lib/LogTable.php';
 
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\ModuleManager;
 use Bitrix\Main\EventManager;
+use Pragmatools\TelegramNotifications\LogTable;
 
 Loc::loadMessages(__FILE__);
 
@@ -37,6 +39,8 @@ class pragmatools_telegramnotifications extends CModule
 
         ModuleManager::registerModule($this->MODULE_ID);
         $this->installEvents();
+        
+        $this->installLogTable();
 
         $APPLICATION->IncludeAdminFile(
             Loc::getMessage('PRAGMA_TOOLS_INSTALL_TITLE'),
@@ -47,6 +51,8 @@ class pragmatools_telegramnotifications extends CModule
     function DoUninstall()
     {
         global $APPLICATION;
+
+        $this->uninstallLogTable();
 
         $this->uninstallEvents();
         ModuleManager::unRegisterModule($this->MODULE_ID);
@@ -90,6 +96,26 @@ class pragmatools_telegramnotifications extends CModule
                 'Pragmatools\\TelegramNotifications\\EventHandler',
                 $meta['handler']
             );
+        }
+    }
+
+    function installLogTable(): void
+    {        
+        $connection = \Bitrix\Main\Application::getConnection();
+        $tableName = LogTable::getTableName();
+
+        if (!$connection->isTableExists($tableName)) {
+            LogTable::getEntity()->createDbTable();
+        }
+    }
+
+    function uninstallLogTable(): void
+    {
+        $connection = \Bitrix\Main\Application::getConnection();
+        $tableName = LogTable::getTableName();
+
+        if ($connection->isTableExists($tableName)) {
+            $connection->dropTable($tableName);
         }
     }
 }

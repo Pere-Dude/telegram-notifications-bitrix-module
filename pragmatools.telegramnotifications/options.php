@@ -3,6 +3,8 @@ use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Config\Option;
 use Bitrix\Main\Loader;
 use Pragmatools\TelegramNotifications\Config;
+use Pragmatools\TelegramNotifications\TelegramSender;
+use Bitrix\Main\Web\Json;
 
 Loc::loadMessages(__FILE__);
 
@@ -25,7 +27,7 @@ if ($request->isPost() && check_bitrix_sessid() && $request->getPost('save')) {
     if (!is_array($enabled)) {
         $enabled = [];
     }
-    $enabled = array_values(array_intersect(array_keys($availableEvents), $enabled));
+    $enabled = Json::encode(array_values(array_intersect(array_keys($availableEvents), $enabled)));
     Option::set($module_id, 'enabled_events', $enabled);
 
     //Chat ID по событиям
@@ -55,18 +57,57 @@ if ($request->isPost() && check_bitrix_sessid() && $request->getPost('save')) {
             $eventChatIds[$code] = array_values(array_unique($ids));
         }
     }
+
+    $eventChatIds = Json::encode($eventChatIds);
     Option::set($module_id, 'event_chat_ids', $eventChatIds);
 }
 
 //Текущие значения
 $token = Option::get($module_id, 'telegram_token', '');
-$enabled = Option::get($module_id, 'enabled_events', []);
-if (!is_array($enabled)) {
+
+$enabled = Option::get($module_id, 'enabled_events', '');
+if (!isset($enabled)) {
     $enabled = [];
+} else {
+    $enabled = Json::decode($enabled);
 }
-$eventChatIds = Option::get($module_id, 'event_chat_ids', []);
-if (!is_array($eventChatIds)) {
+
+$eventChatIds = Option::get($module_id, 'event_chat_ids', '');
+if (!isset($eventChatIds)) {
     $eventChatIds = [];
+} else {
+    $eventChatIds = Json::decode($eventChatIds);
+}
+
+//Тестовая отправка
+$testResult = null;
+if ($request->isPost() && check_bitrix_sessid() && $request->getPost('test_send')) {
+    $token = Option::get($module_id, 'telegram_token', '');
+    if ($token === '') {
+        $testResult = [
+            'ok' => false,
+            'message' => Loc::getMessage('PRAGMA_TOOLS_TEST_NO_CONFIG')
+        ];
+    } else {
+        $testIds = $eventChatIds['TEST_EVENT'] ?? [];
+        if (empty($testIds)) {
+            $testResult = [
+                'ok' => false,
+                'message' => Loc::getMessage('PRAGMA_TOOLS_TEST_NO_CHAT')
+            ];
+        } else {
+            $text = Loc::getMessage('PRAGMA_TOOLS_TEST_MESSAGE');
+            $allOk = true;
+            foreach ($testIds as $chatId) {
+                if (!TelegramSender::send($chatId, $text, 'TEST_EVENT')) {
+                    $allOk = false;
+                }
+            }
+            $testResult = $allOk
+                ? ['ok' => true, 'message' => Loc::getMessage('PRAGMA_TOOLS_TEST_SUCCESS')]
+                : ['ok' => false, 'message' => Loc::getMessage('PRAGMA_TOOLS_TEST_FAILED')];
+        }
+    }
 }
 
 //Вкладки
@@ -82,6 +123,15 @@ $tabControl = new CAdminTabControl("tabControl", [
         "TITLE" => Loc::getMessage("PRAGMA_TOOLS_TAB_EVENTS_TITLE"),
     ],
 ]);
+
+if ($testResult !== null) {
+    if ($testResult['ok']) {
+        CAdminMessage::ShowNote($testResult['message']);
+    } else {
+        CAdminMessage::ShowMessage(['MESSAGE' => $testResult['message'], 'TYPE' => 'ERROR']);
+    }
+}
+
 ?>
 
 <form method="post" action="<?=$APPLICATION->GetCurPage()?>?mid=<?=htmlspecialchars($module_id)?>&lang=<?=LANGUAGE_ID?>">
@@ -152,5 +202,8 @@ $tabControl = new CAdminTabControl("tabControl", [
 
     <?php $tabControl->Buttons(); ?>
     <input type="submit" name="save" value="<?= Loc::getMessage('PRAGMA_TOOLS_SAVE') ?>" class="adm-btn-save">
+    
+    <input type="submit" name="test_send" value="<?= Loc::getMessage('PRAGMA_TOOLS_TEST_SEND') ?>">
+
     <?php $tabControl->End(); ?>
 </form>

@@ -12,4 +12,10 @@ $MESS['PRAGMA_TOOLS_CHAT_ID'] = "Chat ID(через запятую)";
 $MESS['PRAGMA_TOOLS_EVENTS_HINT'] = "Укажите один или несколько Chat ID через запятую. Можно использовать @username канала.";
 $MESS['PRAGMA_TOOLS_SAVE'] = "Сохранить";
 
+$MESS['PRAGMA_TOOLS_TEST_SEND'] = "Отправить тестовое сообщение";
+$MESS['PRAGMA_TOOLS_TEST_NO_CONFIG'] = "Заполните токен бота перед тестовой отправкой.";
+$MESS['PRAGMA_TOOLS_TEST_NO_CHAT'] = "Укажите Chat ID для события Тестовое событие.";
+$MESS['PRAGMA_TOOLS_TEST_MESSAGE'] = "Тестовое сообщение от модуля Pragmatools: Уведомления Telegram.";
+$MESS['PRAGMA_TOOLS_TEST_SUCCESS'] = "Тестовое сообщение успешно отправлено.";
+$MESS['PRAGMA_TOOLS_TEST_FAILED'] = "Не удалось отправить тестовое сообщение. Подробности в логе.";
 
