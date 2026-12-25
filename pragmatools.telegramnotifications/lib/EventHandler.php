@@ -24,10 +24,14 @@ class EventHandler
         //Проверка активности события
         $enabled = Option::get(self::MODULE_ID, 'enabled_events', '');
 
-        if (!isset($eventChatIds)) {
+        if (!is_string($enabled) || $enabled === '') {
             $enabled = [];
         } else {
             $enabled = Json::decode($enabled);
+        }
+
+        if (!is_array($enabled)) {
+            $enabled = [];
         }
 
         if (!in_array($eventCode, $enabled, true)) {
@@ -36,36 +40,40 @@ class EventHandler
 
         //Получатели для этого события
         $allChatIds = Option::get(self::MODULE_ID, 'event_chat_ids', '');
-        
-        if (!isset($allChatIds)) {
+        if (!is_string($allChatIds) || $allChatIds === '') {
             $allChatIds = [];
         } else {
             $allChatIds = Json::decode($allChatIds);
         }
-
-        $chatIds = $allChatIds[$eventCode] ?? [];
-        if (empty($chatIds)) {
-            return;
+        
+        if (!is_array($allChatIds)) {
+            $allChatIds = [];
         }
 
         //Отправляем каждому получателю, ошибка одного не прерывает остальных
-        foreach ($chatIds as $chatId) {
-            TelegramSender::send((string)$chatId, $message, $eventCode);
+        if (!empty($allChatIds[$eventCode]) && is_array($allChatIds[$eventCode])) {
+            foreach($allChatIds[$eventCode] as $chatId) {
+                TelegramSender::send((string)$chatId, $message, $eventCode);
+            }
         }
     }
 
     /**
-     * OnAfterOrderAdd: новый заказ.
-     * Сигнатура события sale: OnAfterOrderAdd($orderId).
+     * OnSaleOrderSaved: новый заказ.
+     * Сигнатура события sale: OnSaleOrderSaved
      */
-    public static function onOrderAdd($orderId): void
+    public static function onOrderAdd($order, $isNew): void
     {
-        $orderId = (int)$orderId;
+        if (!$isNew) {
+            return;
+        }
+
+        $orderId = $order->getId();
         $message = Loc::getMessage('PRAGMA_TOOLS_MSG_ORDER_ADD', [
-            '#ID#' => $orderId,
+                '#ID#' => $orderId
         ]);
 
-        self::handle('OnAfterOrderAdd', $message);
+        self::handle('OnSaleOrderSaved', $message);
     }
 
     /**

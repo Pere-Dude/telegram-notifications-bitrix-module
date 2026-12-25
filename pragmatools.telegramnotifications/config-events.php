@@ -5,7 +5,7 @@ use Bitrix\Main\Localization\Loc;
 Loc::loadMessages(__FILE__);
 
 return [
-    'OnAfterOrderAdd' => [
+    'OnSaleOrderSaved' => [
         'label'   => Loc::getMessage('PRAGMA_TOOLS_EVENT_ORDER_ADD'),
         'module'  => 'sale',
         'handler' => 'onOrderAdd',

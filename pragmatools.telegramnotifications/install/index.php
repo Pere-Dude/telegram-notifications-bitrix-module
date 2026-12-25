@@ -74,7 +74,7 @@ class pragmatools_telegramnotifications extends CModule
     {
         $eventManager = EventManager::getInstance();
         foreach ($this->getEvents() as $code => $meta) {
-            $eventManager->registerEventHandler(
+            $eventManager->registerEventHandlerCompatible(
                 $meta['module'],
                 $code,
                 $this->MODULE_ID,
