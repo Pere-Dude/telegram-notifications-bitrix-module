@@ -2,9 +2,13 @@
 
 namespace Pragmatools\TelegramNotifications;
 
+use Bitrix\Main\Loader;
 use Bitrix\Main\Config\Option;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Web\Json;
+use Bitrix\Currency\CurrencyManager;
+
+Loader::includeModule('currency');
 
 Loc::loadMessages(__FILE__);
 
@@ -67,10 +71,29 @@ class EventHandler
         if (!$isNew) {
             return;
         }
-
+        
+        $items = [];
         $orderId = $order->getId();
+
+        $currencySymbols = CurrencyManager::getSymbolList();
+        $currencyCode = $order->getCurrency();
+        $symbol = $currencySymbols[$currencyCode] ?? $currencyCode;
+
+        foreach ($order->getBasket() as $item) {
+            $items[] = sprintf(
+                "- %s X %d - %s",
+                $item->getField('NAME'),
+                $item->getQuantity(),
+                \Bitrix\Sale\PriceMaths::roundPrecision($item->getPrice() * $item->getQuantity()) . ' ' . $symbol
+            );
+        }
+
+        $total = \Bitrix\Sale\PriceMaths::roundPrecision($order->getPrice());
+
         $message = Loc::getMessage('PRAGMA_TOOLS_MSG_ORDER_ADD', [
-                '#ID#' => $orderId
+            '#ID#'    => $orderId,
+            '#ITEMS#' => implode("\n", $items),
+            '#TOTAL#' => $total . ' ' . $symbol,
         ]);
 
         self::handle('OnSaleOrderSaved', $message);
@@ -84,9 +107,10 @@ class EventHandler
     {
         $email = is_array($arFields) ? ($arFields['EMAIL'] ?? '') : '';
         $login = is_array($arFields) ? ($arFields['LOGIN'] ?? '') : '';
+        $name = trim(($arFields['NAME'] ?? '') . ' ' . ($arFields['LAST_NAME'] ?? ''));
 
         $message = Loc::getMessage('PRAGMA_TOOLS_MSG_USER_ADD', [
-            '#LOGIN#' => $login,
+            '#NAME#'  => $name ?: $login,
             '#EMAIL#' => $email,
         ]);
 

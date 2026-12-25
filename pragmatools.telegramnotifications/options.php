@@ -207,3 +207,9 @@ if ($testResult !== null) {
 
     <?php $tabControl->End(); ?>
 </form>
+
+<div class="adm-info-message" style="margin-top: 20px;">
+    <a href="/bitrix/admin/perfmon_table.php?lang=<?= LANGUAGE_ID ?>&table_name=pragmatools_telegramnotifications_log" target="_blank">
+        <?= Loc::getMessage('PRAGMA_TOOLS_VIEW_LOG') ?>
+    </a>
+</div>

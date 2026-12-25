@@ -18,4 +18,4 @@ $MESS['PRAGMA_TOOLS_TEST_NO_CHAT'] = "Укажите Chat ID для событи
 $MESS['PRAGMA_TOOLS_TEST_MESSAGE'] = "Тестовое сообщение от модуля Pragmatools: Уведомления Telegram.";
 $MESS['PRAGMA_TOOLS_TEST_SUCCESS'] = "Тестовое сообщение успешно отправлено.";
 $MESS['PRAGMA_TOOLS_TEST_FAILED'] = "Не удалось отправить тестовое сообщение. Подробности в логе.";
-
+$MESS['PRAGMA_TOOLS_VIEW_LOG'] = "Смотреть лог отправки уведомлений(ошибки)";
